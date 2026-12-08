@@ -1,0 +1,20 @@
+﻿# secrets
+.env
+
+# python
+venv/
+__pycache__/
+*.pyc
+
+# react
+node_modules/
+build/
+dist/
+frontend/.env
+
+# vector database files (rebuilt by a script)
+backend/chroma_db/
+
+# computer junk
+.DS_Store
+.vscode/
