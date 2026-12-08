@@ -8,8 +8,8 @@ from safety import validate_read_only_sql
 
 app = FastAPI(
     title="Text-to-SQL RAG API",
-    description="Ask questions about student_db in plain English.",
-    version="0.1.0",
+    description="Ask questions about student_db in plain English using ChromaDB RAG + Gemini.",
+    version="0.2.0",
 )
 
 app.add_middleware(
@@ -22,7 +22,7 @@ app.add_middleware(
 
 
 class AskRequest(BaseModel):
-    question: str = Field(..., min_length=3, examples=["Who got the highest marks in DBMS?"])
+    question: str = Field(..., min_length=3, examples=["Which students are short on attendance?"])
 
 
 @app.get("/health")
@@ -34,12 +34,13 @@ def health_check():
 @app.post("/ask")
 def ask_question(payload: AskRequest):
     try:
-        raw_sql = english_to_sql(payload.question)
+        raw_sql, retrieved_context = english_to_sql(payload.question)
         safe_sql = validate_read_only_sql(raw_sql)
         results = run_query(safe_sql)
         return {
             "question": payload.question,
             "sql": safe_sql,
+            "retrieved_context": retrieved_context,
             "row_count": len(results),
             "results": results,
         }

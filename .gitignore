@@ -18,3 +18,5 @@ backend/chroma_db/
 # computer junk
 .DS_Store
 .vscode/
+
+backend/chroma_db/
