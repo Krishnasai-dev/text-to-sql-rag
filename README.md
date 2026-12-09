@@ -1,4 +1,4 @@
-@'
+
 # Text-to-SQL RAG Explorer
 
 A full-stack natural language database assistant built with **PostgreSQL**, **ChromaDB**, **Google Gemini**, **FastAPI**, and **React (Vite)**. Ask plain-English questions about a relational college database (`student_db`), inspect the generated PostgreSQL query and retrieved business rules, read a plain-English AI summary of the results, and teach the system new domain rules directly from the browser.
