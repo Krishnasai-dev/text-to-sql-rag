@@ -1,12 +1,17 @@
 ﻿import os
+import uuid
 import chromadb
 from chromadb.api.types import Documents, EmbeddingFunction, Embeddings
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 
 load_dotenv()
 
-gemini_client = genai.Client(api_key=os.getenv("LLM_API_KEY"))
+gemini_client = genai.Client(
+    api_key=os.getenv("LLM_API_KEY"),
+    http_options=types.HttpOptions(timeout=15000),
+)
 
 
 class GeminiEmbeddingFunction(EmbeddingFunction[Documents]):
@@ -118,15 +123,23 @@ def ensure_indexed() -> None:
 
 def retrieve_context(question: str, top_k: int = 4) -> list[str]:
     ensure_indexed()
-    results = collection.query(query_texts=[question], n_results=top_k)
+    count = collection.count()
+    if count == 0:
+        return []
+    results = collection.query(query_texts=[question], n_results=min(top_k, count))
     return results["documents"][0] if results and results.get("documents") else []
 
 
-if __name__ == "__main__":
+def add_knowledge(rule_text: str, example_sql: str | None = None) -> dict:
     ensure_indexed()
-    print(f"Indexed {collection.count()} RAG documents into ChromaDB.")
-    sample_q = "Which students are short on attendance?"
-    hits = retrieve_context(sample_q, top_k=3)
-    print(f"\nTop retrieved chunks for: '{sample_q}'")
-    for i, chunk in enumerate(hits, 1):
-        print(f"  [{i}] {chunk}")
+    doc_id = f"custom_{uuid.uuid4().hex[:8]}"
+    full_text = f"Business Rule: {rule_text.strip()}"
+    if example_sql and example_sql.strip():
+        full_text += f"\nVerified SQL Pattern: {example_sql.strip()}"
+
+    collection.add(ids=[doc_id], documents=[full_text])
+    return {
+        "id": doc_id,
+        "text": full_text,
+        "total_rules": collection.count(),
+    }
