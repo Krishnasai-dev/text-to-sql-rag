@@ -3,13 +3,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from db import run_query
-from llm_sql import english_to_sql
+from llm_sql import english_to_sql, summarize_results
 from safety import validate_read_only_sql
 
 app = FastAPI(
     title="Text-to-SQL RAG API",
     description="Ask questions about student_db in plain English using ChromaDB RAG + Gemini.",
-    version="0.2.0",
+    version="0.3.0",
 )
 
 app.add_middleware(
@@ -37,8 +37,10 @@ def ask_question(payload: AskRequest):
         raw_sql, retrieved_context = english_to_sql(payload.question)
         safe_sql = validate_read_only_sql(raw_sql)
         results = run_query(safe_sql)
+        answer = summarize_results(payload.question, safe_sql, results)
         return {
             "question": payload.question,
+            "answer": answer,
             "sql": safe_sql,
             "retrieved_context": retrieved_context,
             "row_count": len(results),

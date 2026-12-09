@@ -102,6 +102,15 @@ export default function App() {
 
       {data && (
         <>
+          {data.answer && (
+            <div className="card answer-card">
+              <div className="section-header">
+                <h2>AI Answer</h2>
+              </div>
+              <p className="answer-text">{data.answer}</p>
+            </div>
+          )}
+
           <div className="card">
             <div className="section-header">
               <h2>Query Results</h2>

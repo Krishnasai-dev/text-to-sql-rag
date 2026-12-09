@@ -29,3 +29,6 @@ tr:hover td { background: #263349; }
 .sql-box { background: #0f172a; color: #7dd3fc; padding: 0.9rem; border-radius: 8px; font-family: Consolas, Monaco, monospace; font-size: 0.88rem; overflow-x: auto; white-space: pre-wrap; }
 .rag-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
 .rag-item { background: #0f172a; border-left: 3px solid #38bdf8; padding: 0.7rem 0.9rem; border-radius: 6px; font-size: 0.86rem; color: #cbd5e1; }
+
+.answer-card { background: linear-gradient(135deg, #0c4a6e 0%, #1e293b 100%); border: 1px solid #0284c7; }
+.answer-text { font-size: 1.05rem; color: #f8fafc; line-height: 1.6; }
